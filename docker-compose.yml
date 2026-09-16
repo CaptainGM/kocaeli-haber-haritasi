@@ -1,0 +1,18 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo_data:/data/db
+
+  app:
+    build: .
+    depends_on:
+      - mongo
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/
+      MONGODB_DB: kocaeli_news
+    ports:
+      - "5000:5000"
+
+volumes:
+  mongo_data:

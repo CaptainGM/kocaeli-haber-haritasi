@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kocaeli Haber Haritası - Kent Olayları İzleme Sistemi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY_HERE"></script>
+</head>
+<body>
+    <div class="container">
+      
+        <header class="header">
+            <div class="header-content">
+                <h1>🗺️ Kocaeli Haber Haritası</h1>
+                <p>Kocaeli'deki kent olaylarını gerçek zamanlı izleyin</p>
+            </div>
+        </header>
+
+       
+        <div class="main-content">
+            
+            <aside class="sidebar">
+                <div class="panel">
+                    <h2>Filtreler</h2>
+                    
+                  
+                    <div class="filter-group">
+                        <label for="categoryFilter">Haber Türü:</label>
+                        <select id="categoryFilter">
+                            <option value="">Tümü</option>
+                            <option value="Trafik Kazası">🚗 Trafik Kazası</option>
+                            <option value="Yangın">🔥 Yangın</option>
+                            <option value="Elektrik Kesintisi">⚡ Elektrik Kesintisi</option>
+                            <option value="Hırsızlık">🔓 Hırsızlık</option>
+                            <option value="Kültürel Etkinlikler">🎭 Kültürel Etkinlikler</option>
+                        </select>
+                    </div>
+
+                   
+                    <div class="filter-group">
+                        <label for="districtFilter">İlçe:</label>
+                        <select id="districtFilter">
+                            <option value="">Tümü</option>
+                            <option value="İzmit">İzmit</option>
+                            <option value="Körfez">Körfez</option>
+                            <option value="Darıca">Darıca</option>
+                            <option value="Pendik">Pendik</option>
+                            <option value="Gebze">Gebze</option>
+                            <option value="Çayırova">Çayırova</option>
+                            <option value="Dilovası">Dilovası</option>
+                            <option value="Gölcük">Gölcük</option>
+                            <option value="Kandıra">Kandıra</option>
+                            <option value="Başiskele">Başiskele</option>
+                            <option value="Karamürsel">Karamürsel</option>
+                            <option value="Derince">Derince</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="daysFilter">Zaman Aralığı:</label>
+                        <select id="daysFilter">
+                            <option value="1">Son 1 gün</option>
+                            <option value="2">Son 2 gün</option>
+                            <option value="3" selected>Son 3 gün</option>
+                        </select>
+                    </div>
+
+                   
+                    <div class="button-group">
+                        <button id="filterBtn" class="btn btn-primary">📌 Filtreleri Uygula</button>
+                        <button id="refreshBtn" class="btn btn-secondary">🔄 Yenile</button>
+                        <button id="scrapeBtn" class="btn btn-danger">⬇️ Haberleri Güncelle</button>
+                    </div>
+
+                  
+                    <div class="stats-panel">
+                        <h3>İstatistikler</h3>
+                        <div class="stat-item">
+                            <span>Toplam Haber:</span>
+                            <strong id="totalNewsCount">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Harita Üstünde:</span>
+                            <strong id="mapMarkerCount">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Haber Kaynakları:</span>
+                            <strong id="sourceCount">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            
+            <main class="map-container">
+                <div id="map"></div>
+              
+                <div class="map-legend">
+                    <div class="legend-title">📌 Kategoriler</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#e74c3c"></span>🚗 Trafik Kazası</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#f39c12"></span>🔥 Yangın</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#f1c40f"></span>⚡ Elektrik Kesintisi</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#8e44ad"></span>🔒 Hırsızlık</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#16a085"></span>🎭 Kültürel Etkinlikler</div>
+                </div>
+                <div id="loadingIndicator" class="loading-indicator">
+                    <div class="spinner"></div>
+                    <p>Harita yükleniyor...</p>
+                </div>
+            </main>
+        </div>
+
+       
+        <div class="news-list-panel">
+            <h2>📰 Son Haberler</h2>
+            <div id="newsList" class="news-list">
+             
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=20260328"></script>
+</body>
+</html>
