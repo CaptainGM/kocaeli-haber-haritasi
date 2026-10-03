@@ -1,71 +1,49 @@
 # Kocaeli Haber Haritası
 
-Kocaeli'ndeki yerel haberleri toplayıp sınıflandıran, konumlarını tespit ederek harita üzerinde neredeyse gerçek zamanlı gösteren bir kent olayları izleme sistemi.
+Kocaeli'deki yerel haberleri toplayıp kategorilere ayıran, haberin geçtiği yeri bulup harita üzerinde gösteren bir uygulama.
 
-İzmit bölgesinde kategoriye göre renklendirilmiş olay pinleri (trafik kazası, yangın, elektrik kesintisi, hırsızlık):
+İzmit çevresinde olaylar kategorisine göre renkli pinlerle gösteriliyor (trafik kazası, yangın, elektrik kesintisi, hırsızlık):
 
-![Çalışan harita](calisan-harita.jpeg)
+![Harita](calisan-harita.jpeg)
 
-## Mimari
+## Nasıl çalışıyor
 
-```mermaid
-flowchart LR
-    S[Scraper] --> C[Classifier]
-    C --> LE["Location Extractor + Geocoder"]
-    LE --> SC[Similarity Checker]
-    SC --> DB[(MongoDB)]
-    DB --> API[Flask API]
-    API --> F["Frontend + Google Maps"]
-```
+1. Scraper yerel haber sitelerinden haberleri çekiyor (BeautifulSoup, Selenium)
+2. Classifier haberi kategoriye ayırıyor (scikit-learn)
+3. Haber metninden konum çıkarılıp Google Geocoding API ile koordinata çevriliyor
+4. Benzer ya da tekrar eden haberler ayıklanıyor
+5. Sonuçlar MongoDB'ye yazılıyor
+6. Flask API haberleri veriyor, arayüz bunları Google Maps üzerinde gösteriyor
 
-## Nasıl çalışır
+## Kullanılanlar
 
-1. **Scraper** — yerel haber kaynaklarını tarar (BeautifulSoup / Selenium)
-2. **Classifier** — haberleri kategorilere ayırır (scikit-learn)
-3. **Location extractor / Geocoder** — haber metninden konum çıkarır, Google Geocoding API ile koordinata çevirir
-4. **Similarity checker** — tekrarlayan/benzer haberleri ayıklar
-5. **Database** — sonuçlar MongoDB'de saklanır
-6. **API + Frontend** — Flask API ve Google Maps tabanlı arayüz ile haberler harita üzerinde gösterilir
-
-## Teknoloji
-
-- Python: Flask, Flask-CORS, BeautifulSoup4, Selenium, lxml, scikit-learn, geopy, google-cloud-translate, pymongo
-- MongoDB
-- Frontend: HTML/CSS/JS, Google Maps JavaScript API
-
-## 🐳 Hızlı Başlangıç (Docker)
-
-```bash
-docker compose up
-```
-
-API `http://localhost:5000` adresinde açılır, MongoDB otomatik ayağa kalkar. Haritanın görünmesi için `frontend/index.html` içindeki `YOUR_GOOGLE_MAPS_API_KEY_HERE` yerine kendi Google Maps API anahtarınızı girmeniz gerekir (bkz. Kurulum).
-
-## Manuel Kurulum
-
-```bash
-pip install -r requirements.txt
-```
-
-`.env.example` dosyasını `.env` olarak kopyalayıp kendi bilgilerinizi girin:
-
-```bash
-copy .env.example .env
-```
-
-- `MONGODB_URI` — çalışan bir MongoDB instance'ının bağlantı adresi
-- `GOOGLE_GEOCODING_API_KEY` — Google Cloud Console'dan alınacak bir Geocoding API anahtarı
-
-Ayrıca `frontend/index.html` içindeki Google Maps script etiketindeki `YOUR_GOOGLE_MAPS_API_KEY_HERE` yerine, Maps JavaScript API'nin açık olduğu kendi anahtarınızı yazmanız gerekir.
+Python (Flask, BeautifulSoup4, Selenium, scikit-learn, geopy, pymongo), MongoDB, HTML/CSS/JS, Google Maps JavaScript API
 
 ## Çalıştırma
 
-```bash
+Docker ile:
+
+```
+docker compose up
+```
+
+API `http://localhost:5000` adresinde açılır, MongoDB de beraber kalkar.
+
+Docker olmadan:
+
+```
+pip install -r requirements.txt
+copy .env.example .env
 python main.py
 ```
 
-Windows'ta `START.bat` ile de başlatılabilir.
+`.env` içine iki şey yazılmalı:
+
+- `MONGODB_URI`: MongoDB bağlantı adresi
+- `GOOGLE_GEOCODING_API_KEY`: Google Cloud'dan alınan Geocoding API anahtarı
+
+Harita görünsün diye `frontend/index.html` içindeki `YOUR_GOOGLE_MAPS_API_KEY_HERE` yerine kendi Google Maps API anahtarınızı yazmanız gerekiyor. Windows'ta `START.bat` ile de başlatılabilir.
 
 ## Not
 
-`sentence-transformers` / `transformers` paketlerinin çok yeni sürümleri bazı `torch` kurulumlarıyla uyumsuz olabiliyor (`DTensor` import hatası). Bu durumda API sunucusu (harita/filtre arayüzü) yine sorunsuz çalışır, sadece `/api/scrape` (benzerlik kontrollü haber toplama) uç noktası devre dışı kalır — `backend/api.py` bunu zaten yakalayıp uygulamanın çökmesini önler.
+`sentence-transformers` ve `transformers` paketlerinin çok yeni sürümleri bazı `torch` kurulumlarıyla çalışmıyor (`DTensor` import hatası). Bu durumda harita ve filtre arayüzü yine çalışıyor, sadece `/api/scrape` (benzerlik kontrollü haber toplama) çalışmıyor. `backend/api.py` bu hatayı yakaladığı için uygulama çökmüyor.
